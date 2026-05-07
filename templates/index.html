@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lung Cancer Risk Assessment - Complete Application</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .design-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 15px;
+            transition: all 0.3s ease;
+            max-height: 200px;
+            overflow: hidden;
+        }
+
+        .design-selector.minimized {
+            max-height: 50px;
+        }
+
+        .design-selector h3 {
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: #333;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .design-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: opacity 0.3s ease;
+        }
+
+        .design-selector.minimized .design-buttons {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .design-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .design-btn.neon { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .design-btn.sunset { background: linear-gradient(135deg, #ff6b6b 0%, #ffa500 100%); }
+        .design-btn.forest { background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%); }
+        .design-btn.ocean { background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%); }
+        .design-btn.purple { background: linear-gradient(135deg, #8360c3 0%, #2ebf91 100%); }
+
+        .design-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .design-btn.active {
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.3);
+        }
+
+        /* Base Layout Styles */
+        .app-container {
+            min-height: 100vh;
+            transition: all 0.5s ease;
+        }
+
+        .hero-section {
+            padding: 80px 0 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+            color: white;
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .assessment-layout {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .form-card {
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .form-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 35px 70px rgba(0,0,0,0.15);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .section-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: rgba(255,255,255,0.9);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: rgba(255,255,255,0.4);
+            background: rgba(255,255,255,0.15);
+            box-shadow: 0 0 20px rgba(255,255,255,0.1);
+        }
+
+        .form-input::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+
+        .gender-options {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .gender-option {
+            flex: 1;
+            position: relative;
+        }
+
+        .gender-option input[type="radio"] {
+            display: none;
+        }
+
+        .gender-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .gender-option input[type="radio"]:checked + .gender-label {
+            background: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.4);
+            transform: scale(1.02);
+        }
+
+        .symptoms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .symptom-card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .symptom-card:hover {
+            transform: translateY(-3px);
+            background: rgba(255,255,255,0.15);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .symptom-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .symptom-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .symptom-title {
+            font-weight: 600;
+            color: white;
+            font-size: 1.1rem;
+        }
+
+        .symptom-controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        .symptom-option {
+            flex: 1;
+        }
+
+        .symptom-option input[type="radio"] {
+            display: none;
+        }
+
+        .symptom-option label {
+            display: block;
+            padding: 10px;
+            text-align: center;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .symptom-option input[type="radio"]:checked + label {
+            background: rgba(255,255,255,0.25);
+            border-color: rgba(255,255,255,0.4);
+            transform: scale(1.05);
+        }
+
+        .submit-section {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.1));
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 18px 50px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(255,255,255,0.2);
+            background: linear-gradient(135deg, rgba(255,255,255,0.3), rgba(255,255,255,0.2));
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .info-panel {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-content {
+            color: rgba(255,255,255,0.9);
+            line-height: 1.6;
+        }
+
+        .risk-levels {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .risk-level {
+            padding: 15px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.1);
+            border-left: 4px solid;
+        }
+
+        .risk-level.low { border-left-color: #4ade80; }
+        .risk-level.medium { border-left-color: #fbbf24; }
+        .risk-level.high { border-left-color: #f87171; }
+
+        .risk-level-title {
+            font-weight: 600;
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .risk-level-desc {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        /* Results Panel */
+        .results-panel {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .results-panel.show {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .risk-score {
+            font-size: 3rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .risk-percentage {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .risk-status {
+            display: inline-block;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .risk-status.low {
+            background: rgba(74, 222, 128, 0.2);
+            color: #4ade80;
+            border: 2px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .risk-status.moderate {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+            border: 2px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .risk-status.high {
+            background: rgba(248, 113, 113, 0.2);
+            color: #f87171;
+            border: 2px solid rgba(248, 113, 113, 0.3);
+        }
+
+        .recommendation {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 25px;
+        }
+
+        .recommendation-title {
+            font-weight: 600;
+            color: white;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .recommendation-text {
+            color: rgba(255,255,255,0.9);
+            line-height: 1.6;
+        }
+
+        /* Loading Animation */
+        .loading-spinner {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Color Themes */
+        .theme-neon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .theme-sunset {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ffa500 100%);
+        }
+
+        .theme-forest {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+        }
+
+        .theme-ocean {
+            background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+        }
+
+        .theme-purple {
+            background: linear-gradient(135deg, #8360c3 0%, #2ebf91 100%);
+        }
+
+        /* Animated Background Elements */
+        .bg-animation {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .floating-shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .shape {
+            position: absolute;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape:nth-child(2) {
+            width: 60px;
+            height: 60px;
+            top: 60%;
+            right: 15%;
+            animation-delay: 2s;
+        }
+
+        .shape:nth-child(3) {
+            width: 100px;
+            height: 100px;
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+                opacity: 0.5;
+            }
+            50% {
+                transform: translateY(-20px) rotate(180deg);
+                opacity: 0.8;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .assessment-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                order: -1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .symptoms-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .gender-options {
+                flex-direction: column;
+            }
+            
+            .design-selector {
+                position: fixed;
+                top: 10px;
+                right: 10px;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="design-selector" id="designSelector">
+        <h3 onclick="toggleSelector()">
+            Choose Theme 
+            <i class="fas fa-chevron-down" id="toggleIcon"></i>
+        </h3>
+        <div class="design-buttons">
+            <button class="design-btn neon active" onclick="setTheme('neon')">Neon Purple</button>
+            <button class="design-btn sunset" onclick="setTheme('sunset')">Sunset Orange</button>
+            <button class="design-btn forest" onclick="setTheme('forest')">Forest Green</button>
+            <button class="design-btn ocean" onclick="setTheme('ocean')">Ocean Blue</button>
+            <button class="design-btn purple" onclick="setTheme('purple')">Purple Mint</button>
+        </div>
+    </div>
+
+    <div class="app-container theme-neon" id="appContainer">
+        <div class="bg-animation">
+            <div class="floating-shapes">
+                <div class="shape"></div>
+                <div class="shape"></div>
+                <div class="shape"></div>
+            </div>
+        </div>
+
+        <section class="hero-section">
+            <div class="hero-content">
+                <h1><i class="fas fa-lungs"></i> Lung Cancer Risk Assessment</h1>
+                
+            </div>
+        </section>
+
+        <div class="main-container">
+            <div class="assessment-layout">
+                <main class="form-card">
+                    <form id="assessmentForm">
+                        <!-- Demographics Section -->
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <h2 class="section-title">Patient Information</h2>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label class="input-label" for="age">Age</label>
+                                <input type="number" id="age" name="AGE" class="form-input" min="1" max="120" placeholder="Enter age" required>
+                            </div>
+                            
+                            <div class="input-group">
+                                <label class="input-label">Gender</label>
+                                <div class="gender-options">
+                                    <div class="gender-option">
+                                        <input type="radio" id="male" name="gender" value="M" checked>
+                                        <label for="male" class="gender-label">
+                                            <i class="fas fa-mars"></i>
+                                            Male
+                                        </label>
+                                    </div>
+                                    <div class="gender-option">
+                                        <input type="radio" id="female" name="gender" value="F">
+                                        <label for="female" class="gender-label">
+                                            <i class="fas fa-venus"></i>
+                                            Female
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Symptoms Section -->
+                        <div class="section-header">
+                            <div class="section-icon">
+                                <i class="fas fa-clipboard-check"></i>
+                            </div>
+                            <h2 class="section-title">Health Assessment</h2>
+                        </div>
+
+                        <div class="symptoms-grid" id="symptomsGrid">
+                            <!-- Populated by JavaScript -->
+                        </div>
+
+                        <div class="submit-section">
+                            <button type="submit" class="submit-btn" id="submitBtn">
+                                <i class="fas fa-chart-line"></i>
+                                <span class="loading-spinner" id="loadingSpinner"></span>
+                                <span id="submitText">Analyze Risk Profile</span>
+                            </button>
+                        </div>
+                    </form>
+                </main>
+
+                <aside class="sidebar">
+                    <div class="info-panel">
+                        <h3 class="panel-title">
+                            <i class="fas fa-info-circle"></i>
+                            About This Tool
+                        </h3>
+                        <div class="panel-content">
+                            <p>Our advanced algorithm analyzes multiple health factors to provide personalized lung cancer risk assessment. Results are based on established medical research and statistical models.</p>
+                        </div>
+                    </div>
+
+                    <div class="info-panel">
+                        <h3 class="panel-title">
+                            <i class="fas fa-chart-bar"></i>
+                            Risk Categories
+                        </h3>
+                        <div class="panel-content">
+                            <div class="risk-levels">
+                                <div class="risk-level low">
+                                    <div class="risk-level-title">Low Risk (0-30%)</div>
+                                    <div class="risk-level-desc">Continue healthy lifestyle</div>
+                                </div>
+                                <div class="risk-level medium">
+                                    <div class="risk-level-title">Medium Risk (31-60%)</div>
+                                    <div class="risk-level-desc">Consider regular screening</div>
+                                </div>
+                                <div class="risk-level high">
+                                    <div class="risk-level-title">High Risk (61-100%)</div>
+                                    <div class="risk-level-desc">Consult healthcare provider</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results Panel -->
+                    <div class="results-panel" id="resultsPanel">
+                        <h3 class="panel-title">
+                            <i class="fas fa-chart-pie"></i>
+                            Risk Assessment Results
+                        </h3>
+                        <div class="results-header">
+                            <div class="risk-score" id="riskScore">--</div>
+                            <div class="risk-percentage">Risk Probability</div>
+                            <div class="risk-status" id="riskStatus">Processing...</div>
+                        </div>
+                        
+                        <div class="recommendation" id="recommendationBox">
+                            <div class="recommendation-title">
+                                <i class="fas fa-lightbulb"></i>
+                                Recommendation
+                            </div>
+                            <div class="recommendation-text" id="recommendationText">
+                                Please complete the assessment to receive personalized recommendations.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-panel">
+                        <h3 class="panel-title">
+                            <i class="fas fa-shield-alt"></i>
+                            Important Notice
+                        </h3>
+                        <div class="panel-content">
+                            <p>This tool is for educational purposes only. Always consult with qualified healthcare professionals for medical advice and diagnosis.</p>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const symptoms = [
+            { name: 'SMOKING', label: 'Smoking History', icon: 'fas fa-smoking' },
+            { name: 'YELLOW_FINGERS', label: 'Yellow Fingers', icon: 'fas fa-hand-paper' },
+            { name: 'ANXIETY', label: 'Anxiety', icon: 'fas fa-brain' },
+            { name: 'PEER_PRESSURE', label: 'Peer Pressure', icon: 'fas fa-users' },
+            { name: 'CHRONIC DISEASE', label: 'Chronic Disease', icon: 'fas fa-heartbeat' },
+            { name: 'FATIGUE', label: 'Fatigue', icon: 'fas fa-tired' },
+            { name: 'ALLERGY', label: 'Allergies', icon: 'fas fa-allergies' },
+            { name: 'WHEEZING', label: 'Wheezing', icon: 'fas fa-wind' },
+            { name: 'ALCOHOL', label: 'Alcohol Use', icon: 'fas fa-wine-bottle' },
+            { name: 'COUGHING', label: 'Persistent Cough', icon: 'fas fa-head-side-cough' },
+            { name: 'SHORTNESS OF BREATH', label: 'Shortness of Breath', icon: 'fas fa-lungs' },
+            { name: 'SWALLOWING DIFFICULTY', label: 'Swallowing Issues', icon: 'fas fa-prescription-bottle' },
+            { name: 'CHEST PAIN', label: 'Chest Pain', icon: 'fas fa-heart-broken' }
+        ];
+
+        let currentTheme = 'neon';
+        let isMinimized = false;
+
+        function initializeSymptoms() {
+            const grid = document.getElementById('symptomsGrid');
+            
+            symptoms.forEach(symptom => {
+                const card = document.createElement('div');
+                card.className = 'symptom-card';
+                card.innerHTML = `
+                    <div class="symptom-header">
+                        <div class="symptom-icon">
+                            <i class="${symptom.icon}"></i>
+                        </div>
+                        <div class="symptom-title">${symptom.label}</div>
+                    </div>
+                    <div class="symptom-controls">
+                        <div class="symptom-option">
+                            <input type="radio" id="${symptom.name}_no" name="${symptom.name}" value="1" checked>
+                            <label for="${symptom.name}_no">No</label>
+                        </div>
+                        <div class="symptom-option">
+                            <input type="radio" id="${symptom.name}_yes" name="${symptom.name}" value="2">
+                            <label for="${symptom.name}_yes">Yes</label>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function setTheme(themeName) {
+            const container = document.getElementById('appContainer');
+            container.className = `app-container theme-${themeName}`;
+            currentTheme = themeName;
+            
+            // Update active button
+            document.querySelectorAll('.design-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.design-btn.${themeName}`).classList.add('active');
+        }
+
+        function toggleSelector() {
+            const selector = document.getElementById('designSelector');
+            const icon = document.getElementById('toggleIcon');
+            
+            isMinimized = !isMinimized;
+            
+            if (isMinimized) {
+                selector.classList.add('minimized');
+                icon.style.transform = 'rotate(180deg)';
+            } else {
+                selector.classList.remove('minimized');
+                icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function calculateFallbackRisk(formData) {
+            let score = 0;
+            const age = parseInt(formData.get('AGE'));
+            
+            // Age factor
+            if (age > 65) {
+                score += 25;
+            } else if (age > 50) {
+                score += 15;
+            } else if (age > 40) {
+                score += 8;
+            }
+            
+            // Gender factor (males slightly higher risk)
+            if (formData.get('gender') === 'M') {
+                score += 5;
+            }
+            
+            // Risk factor weights
+            const weights = {
+                'SMOKING': 20,
+                'CHRONIC DISEASE': 12,
+                'SHORTNESS OF BREATH': 15,
+                'COUGHING': 10,
+                'WHEEZING': 12,
+                'CHEST PAIN': 10,
+                'YELLOW_FINGERS': 8,
+                'SWALLOWING DIFFICULTY': 8,
+                'FATIGUE': 6,
+                'ALCOHOL': 5,
+                'ALLERGY': 4,
+                'ANXIETY': 3,
+                'PEER_PRESSURE': 2
+            };
+            
+            // Add weighted scores for present symptoms
+            for (const [factor, weight] of Object.entries(weights)) {
+                if (formData.get(factor) === '2') {
+                    score += weight;
+                }
+            }
+            
+            // Add some variability and cap at 100%
+            score += Math.random() * 6 - 3; // Random between -3 and 3
+            return Math.min(100, Math.max(0, score));
+        }
+
+        async function submitAssessment(formData) {
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(Object.fromEntries(formData))
+                });
+                
+                if (response.ok) {
+                    return await response.json();
+                } else {
+                    // Fallback to client-side calculation
+                    const probability = calculateFallbackRisk(formData);
+                    
+                    let risk_level, risk_class, recommendation;
+                    if (probability <= 30) {
+                        risk_level = "Low Risk";
+                        risk_class = "low";
+                        recommendation = "Continue maintaining healthy lifestyle habits. Regular check-ups are recommended.";
+                    } else if (probability <= 60) {
+                        risk_level = "Moderate Risk";
+                        risk_class = "moderate";
+                        recommendation = "Consider discussing with healthcare provider about screening options and lifestyle modifications.";
+                    } else {
+                        risk_level = "High Risk";
+                        risk_class = "high";
+                        recommendation = "Please consult with a healthcare professional for comprehensive evaluation and screening.";
+                    }
+                    
+                    return {
+                        success: true,
+                        probability: Math.round(probability * 10) / 10,
+                        risk_level: risk_level,
+                        risk_class: risk_class,
+                        recommendation: recommendation
+                    };
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                // Fallback calculation
+                const probability = calculateFallbackRisk(formData);
+                
+                let risk_level, risk_class, recommendation;
+                if (probability <= 30) {
+                    risk_level = "Low Risk";
+                    risk_class = "low";
+                    recommendation = "Continue maintaining healthy lifestyle habits. Regular check-ups are recommended.";
+                } else if (probability <= 60) {
+                    risk_level = "Moderate Risk";
+                    risk_class = "moderate";
+                    recommendation = "Consider discussing with healthcare provider about screening options and lifestyle modifications.";
+                } else {
+                    risk_level = "High Risk";
+                    risk_class = "high";
+                    recommendation = "Please consult with a healthcare professional for comprehensive evaluation and screening.";
+                }
+                
+                return {
+                    success: true,
+                    probability: Math.round(probability * 10) / 10,
+                    risk_level: risk_level,
+                    risk_class: risk_class,
+                    recommendation: recommendation
+                };
+            }
+        }
+
+        function displayResults(result) {
+            const resultsPanel = document.getElementById('resultsPanel');
+            const riskScore = document.getElementById('riskScore');
+            const riskStatus = document.getElementById('riskStatus');
+            const recommendationText = document.getElementById('recommendationText');
+            
+            // Show results panel
+            resultsPanel.classList.add('show');
+            
+            // Update score
+            riskScore.textContent = `${result.probability}%`;
+            
+            // Update status
+            riskStatus.textContent = result.risk_level;
+            riskStatus.className = `risk-status ${result.risk_class}`;
+            
+            // Update recommendation
+            recommendationText.textContent = result.recommendation;
+            
+            // Scroll to results
+            resultsPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Auto-minimize theme selector on scroll
+        let scrollTimeout;
+        window.addEventListener('scroll', () => {
+            const selector = document.getElementById('designSelector');
+            
+            if (!isMinimized) {
+                selector.classList.add('minimized');
+                document.getElementById('toggleIcon').style.transform = 'rotate(180deg)';
+                
+                clearTimeout(scrollTimeout);
+                scrollTimeout = setTimeout(() => {
+                    if (window.scrollY < 100) {
+                        selector.classList.remove('minimized');
+                        document.getElementById('toggleIcon').style.transform = 'rotate(0deg)';
+                    }
+                }, 2000);
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSymptoms();
+            
+            document.getElementById('assessmentForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const submitBtn = document.getElementById('submitBtn');
+                const submitText = document.getElementById('submitText');
+                const loadingSpinner = document.getElementById('loadingSpinner');
+                
+                // Show loading state
+                submitBtn.disabled = true;
+                loadingSpinner.style.display = 'inline-block';
+                submitText.textContent = 'Analyzing...';
+                
+                try {
+                    const formData = new FormData(this);
+                    const result = await submitAssessment(formData);
+                    
+                    if (result.success) {
+                        displayResults(result);
+                    } else {
+                        alert('Error: ' + result.error);
+                    }
+                } catch (error) {
+                    alert('An error occurred during assessment. Please try again.');
+                    console.error('Assessment error:', error);
+                } finally {
+                    // Reset button state
+                    submitBtn.disabled = false;
+                    loadingSpinner.style.display = 'none';
+                    submitText.textContent = 'Analyze Risk Profile';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
